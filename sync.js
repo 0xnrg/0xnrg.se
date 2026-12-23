@@ -9,6 +9,32 @@ const http = require("http");
 const notion = new Client({ auth: process.env.NOTION_TOKEN });
 const n2m = new NotionToMarkdown({ notionClient: notion });
 
+// Notion's default "embed" transformer just drops a plain link (it shows up
+// on the site as the literal word "embed"). Most embeds on this site are
+// actually images/GIFs (memes, screenshots hosted elsewhere), so detect that
+// case and emit real image markdown instead — it then flows through the
+// existing localizeImages() pipeline like any other inline image and gets
+// downloaded at build time, so it keeps working (and GIFs autoplay, which is
+// the default browser behaviour for <img> once it's a real image tag) after
+// publish.
+n2m.setCustomTransformer("embed", async (block) => {
+  const url = block.embed?.url;
+  if (!url) return "";
+  let probe = url;
+  try {
+    // Image proxies (e.g. DuckDuckGo's /iu/?u=<encoded original>) hide the
+    // real file behind a query param; look at the original URL if present.
+    const inner = new URL(url).searchParams.get("u");
+    if (inner) probe = decodeURIComponent(inner);
+  } catch {
+    // Not a parseable URL with query params — fall back to the raw embed URL.
+  }
+  if (/\.(gif|png|jpe?g|webp|svg)(\?|#|$)/i.test(probe)) {
+    return `![](${url})`;
+  }
+  return `[${url}](${url})`;
+});
+
 marked.setOptions({ gfm: true, breaks: false });
 
 const DATABASE_ID  = process.env.NOTION_DATABASE_ID;
@@ -400,6 +426,28 @@ async function withRetry(fn, label, tries = 5) {
   }
 }
 
+// Maps a response Content-Type to a file extension. Proxied/embed URLs (e.g.
+// DuckDuckGo's image proxy, at a path like "/iu/" with no extension of its
+// own) need the real file type read off what the server actually served,
+// not guessed from the URL.
+const CONTENT_TYPE_EXT = {
+  "image/gif":     ".gif",
+  "image/png":     ".png",
+  "image/jpeg":    ".jpg",
+  "image/webp":    ".webp",
+  "image/svg+xml": ".svg",
+};
+
+// Best-effort extension from a URL's own path, ignoring the query string.
+// Used only as a fallback when the response has no recognised Content-Type.
+function extFromUrl(url) {
+  try {
+    return path.extname(new URL(url).pathname) || null;
+  } catch {
+    return null;
+  }
+}
+
 // ── downloadAsset ────────────────────────────────────────────────────────────
 // Downloads a URL to dist/{subdir}/{name}.ext, following redirects.
 // Returns the root-relative path "/{subdir}/..." or null on failure.
@@ -408,11 +456,6 @@ async function downloadAsset(url, subdir, name) {
   try {
     const dir = path.join(OUT_DIR, subdir);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-
-    const urlPath = new URL(url).pathname;
-    const ext = path.extname(urlPath).split("?")[0] || ".png";
-    const filename = `${name}${ext}`;
-    const filepath = path.join(dir, filename);
 
     const fetchTo = (target, redirects = 0) => new Promise((resolve, reject) => {
       const protocol = target.startsWith("https") ? https : http;
@@ -426,9 +469,15 @@ async function downloadAsset(url, subdir, name) {
           res.resume();
           return reject(new Error(`HTTP ${res.statusCode}`));
         }
+        // Prefer the real Content-Type over the URL's own extension: a
+        // proxied URL would otherwise save a GIF's bytes as "name.png".
+        const ctype = (res.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+        const ext = CONTENT_TYPE_EXT[ctype] || extFromUrl(target) || ".png";
+        const filename = `${name}${ext}`;
+        const filepath = path.join(dir, filename);
         const file = fs.createWriteStream(filepath);
         res.pipe(file);
-        file.on("finish", () => file.close(resolve));
+        file.on("finish", () => file.close(() => resolve(filename)));
         file.on("error", reject);
       });
       // Don't let a stalled S3 connection hang the whole build.
@@ -436,7 +485,7 @@ async function downloadAsset(url, subdir, name) {
       req.on("error", reject);
     });
 
-    await fetchTo(url);
+    const filename = await fetchTo(url);
     return `/${subdir}/${filename}`;
   } catch (e) {
     console.warn(`  Could not download asset ${subdir}/${name}:`, e.message);
