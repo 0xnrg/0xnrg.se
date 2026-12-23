@@ -129,6 +129,10 @@ pre { position:relative; border-radius:5px; padding:40px 22px 18px; font-family:
 code { font-family:'IBM Plex Mono',monospace; font-size:12px; color:#abb2bf; background:var(--surface); border:1px solid var(--border2); padding:1px 6px; border-radius:3px; }
 pre code { background:none !important; border:none !important; padding:0 !important; font-size:12.5px; }
 .hljs { background:var(--code-bg) !important; }
+/* Terminal transcripts use "#" as the root shell prompt, not a bash comment,
+   so hljs's bash grammar wrongly swallows "# <command>" lines as a comment
+   and dims/italicises them. Render them like normal command text instead. */
+.hljs-comment, .hljs-quote { color:var(--text) !important; font-style:normal !important; }
 
 blockquote { border-left:2px solid var(--border2); padding:2px 0 2px 14px; color:var(--muted); font-size:13px; margin:16px 0; }
 hr { border:none; border-top:1px solid var(--border); margin:38px 0; }
