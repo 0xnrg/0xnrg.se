@@ -46,52 +46,46 @@ const OUT_DIR = "./dist";
 const CSS = `
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
-  --bg:      #1a1b1e;
-  --surface: #222428;
-  --border:  #2d2f36;
+  --bg:      #141518;
+  --surface: #1b1d21;
+  --border:  #2a2c33;
   --border2: #3a3d46;
   --text:    #c0c8d6;
-  --muted:   #8290a4;
-  --dim:     #666d80;
+  --muted:   #8f9bb0;
+  --dim:     #8290a4;
   --white:   #e8eaf0;
-  --accent:  #56b6c2;
-  --accent-rgb: 86,182,194;
-  --code-bg: #282c34;
+  --accent:  #5fcfdc;
+  --accent-rgb: 95,207,220;
+  --code-bg: #1b1d21;
 }
 html { zoom: 1.10; }
-body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-weight:300; font-size:15px; line-height:1.75; position:relative; }
-/* Faint depth: a teal glow up top-left + a barely-there terminal grid. */
-body::before {
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-  background:
-    radial-gradient(900px circle at 12% -8%, rgba(var(--accent-rgb),.07), transparent 60%),
-    linear-gradient(rgba(255,255,255,.016) 1px, transparent 1px) 0 0 / 100% 40px,
-    linear-gradient(90deg, rgba(255,255,255,.016) 1px, transparent 1px) 0 0 / 40px 100%;
-}
+body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-weight:400; font-size:14px; line-height:1.75; position:relative; }
+/* Particle background, drawn by PARTICLES_JS. Dimmed on writeups and posts. */
+#particles { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+#particles.dim { opacity:.45; }
 .shell { display:grid; grid-template-columns:260px 1fr; min-height:100vh; position:relative; z-index:1; }
 ::selection { background:rgba(var(--accent-rgb),.28); color:var(--white); }
 
 /* Blinking terminal cursor (logo + hero). */
-.cursor { color:var(--accent); font-weight:400; margin-left:1px; text-shadow:0 0 8px rgba(var(--accent-rgb),.7); animation:blink 1.1s steps(1) infinite; }
+.cursor { color:var(--accent); font-weight:400; margin-left:1px; animation:blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity:0; } }
-@media (prefers-reduced-motion: reduce) { .cursor { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation:none; } .index-row *, .blog-row *, .index-row::before, .blog-row::before { transition:none !important; } }
 
 /* ── NAV ── */
-nav { border-right:1px solid var(--border); padding:40px 0; position:sticky; top:0; height:100vh; overflow-y:auto; background:var(--bg); }
-.nav-logo { padding:0 28px 36px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+nav { border-right:1px solid var(--border); padding:40px 0; position:sticky; top:0; height:100vh; overflow-y:auto; }
+.nav-logo { padding:0 28px 32px; }
 .nav-logo a { font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:500; color:var(--white); text-decoration:none; letter-spacing:.5px; }
 .nav-logo .tld { color:var(--muted); font-weight:300; }
-.nav-platform, .nav-about { display:block; padding:9px 28px; color:var(--dim); font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:2px; text-decoration:none; border-left:2px solid transparent; transition:color .15s, border-color .15s, text-shadow .15s, background .15s; }
-.nav-platform::before, .nav-about::before { content:"▸"; display:inline-block; width:1em; margin-right:6px; color:var(--accent); opacity:0; transform:translateX(-5px); transition:opacity .15s, transform .15s; }
-.nav-platform:hover, .nav-about:hover { color:var(--muted); }
+.nav-platform, .nav-about { display:block; padding:5px 28px; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:13px; text-decoration:none; opacity:1; }
+.nav-platform::before, .nav-about::before { content:">"; display:inline-block; width:2ch; color:var(--accent); opacity:0; }
+.nav-platform:hover, .nav-about:hover { color:var(--white); text-shadow:none; }
 .nav-platform:hover::before, .nav-about:hover::before,
-.nav-platform.active::before, .nav-about.active::before { opacity:1; transform:translateX(0); }
-.nav-platform.active, .nav-about.active { color:var(--white); border-left-color:var(--accent); padding-left:26px; text-shadow:0 0 12px rgba(var(--accent-rgb),.4); background:linear-gradient(90deg, rgba(var(--accent-rgb),.06), transparent 70%); }
-.nav-sep { height:1px; background:var(--border); margin:20px 28px; }
+.nav-platform.active::before, .nav-about.active::before { opacity:1; }
+.nav-platform.active, .nav-about.active { color:var(--white); }
 
 /* ── MAIN ── */
 main { padding:52px 68px; max-width:900px; }
-.page-platform { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--dim); text-transform:uppercase; letter-spacing:2px; margin-bottom:14px; }
+.page-platform { font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--muted); margin-bottom:8px; overflow-wrap:anywhere; }
 .page-platform::before { content:"$ "; color:var(--accent); }
 
 /* ── PAGE HEADER WITH ICON ── */
@@ -108,10 +102,10 @@ h1 { font-family:'IBM Plex Mono',monospace; font-size:28px; font-weight:500; col
 .chip.insane { color:#c678dd; border-color:#3a1f48; }
 
 /* ── CONTENT TYPOGRAPHY ── */
-h2 { font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:500; color:var(--white); margin:40px 0 14px; }
-h2::before { content:"$ "; color:var(--accent); text-shadow:0 0 10px rgba(var(--accent-rgb),.5); }
-h3 { font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:500; color:var(--muted); margin:28px 0 10px; text-transform:uppercase; letter-spacing:2px; }
-p { color:var(--text); font-size:13px; margin-bottom:14px; }
+h2 { font-family:'IBM Plex Mono',monospace; font-size:17px; font-weight:500; color:var(--white); margin:44px 0 14px; }
+h2::before { content:"# "; color:var(--accent); }
+h3 { font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:500; color:var(--white); margin:30px 0 10px; }
+p { color:var(--text); font-size:14px; margin-bottom:14px; }
 
 /* ── CODE ── */
 pre { position:relative; border-radius:5px; padding:40px 22px 18px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.8; overflow-x:auto; margin:14px 0; border:1px solid var(--border2);
@@ -135,11 +129,11 @@ pre code { background:none !important; border:none !important; padding:0 !import
 
 blockquote { border-left:2px solid var(--border2); padding:2px 0 2px 14px; color:var(--muted); font-size:13px; margin:16px 0; }
 hr { border:none; border-top:1px solid var(--border); margin:38px 0; }
-ul, ol { padding-left:22px; color:var(--text); font-size:13px; margin-bottom:14px; }
+ul, ol { padding-left:22px; color:var(--text); font-size:14px; margin-bottom:14px; }
 li { padding:3px 0; }
 li code { font-size:11.5px; }
 a { color:var(--accent); text-decoration:none; opacity:.85; transition:opacity .15s, text-shadow .15s; }
-a:hover { opacity:1; text-shadow:0 0 8px rgba(var(--accent-rgb),.45); }
+a:hover { opacity:1; }
 img { max-width:100%; height:auto; display:block; border-radius:4px; margin:16px 0; }
 p { overflow-wrap:break-word; word-break:break-word; }
 
@@ -154,16 +148,24 @@ strong { color:var(--white); font-weight:500; }
 em { color:var(--muted); font-style:italic; }
 
 /* ── INDEX ROWS ── */
-.index-row { display:flex; align-items:center; gap:20px; padding:20px 0; border-top:1px solid var(--border); text-decoration:none; border-radius:6px; transition:background .18s, padding .18s, box-shadow .18s; }
-.index-row:hover { background:linear-gradient(90deg, rgba(var(--accent-rgb),.06), transparent 75%); padding-left:14px; box-shadow:inset 2px 0 0 var(--accent); }
-.index-row:hover .index-name { color:var(--white); text-shadow:0 0 12px rgba(var(--accent-rgb),.35); }
+.index-row { display:flex; align-items:center; gap:13px; padding:8px 10px 8px 0; color:var(--text); text-decoration:none; opacity:1; font-family:'IBM Plex Mono',monospace; }
+.index-row::before, .blog-row::before { content:">"; font-family:'IBM Plex Mono',monospace; flex:0 0 11px; color:var(--accent); opacity:0; transform:translateX(-8px); transition:opacity .2s, transform .2s; }
+.index-row, .blog-row { transition:opacity .2s; }
+.index-name, .blog-title { transition:color .2s, transform .2s; }
+.index-icon img, .blog-row img { transition:box-shadow .2s; }
+/* Hover: no box. The marker slides in and the other rows step back. */
+main:has(.index-row:hover) .index-row:not(:hover), main:has(.blog-row:hover) .blog-row:not(:hover) { opacity:.4; }
+.index-row:is(:hover,:focus-visible)::before, .blog-row:is(:hover,:focus-visible)::before { opacity:1; transform:none; }
+.index-row:hover img, .blog-row:hover img { box-shadow:0 0 14px rgba(var(--accent-rgb),.35); }
+.index-row:is(:hover,:focus-visible) .index-name { color:var(--accent); transform:translateX(5px); }
 .index-icon { flex-shrink:0; }
-.index-icon img { width:48px; height:48px; border-radius:50%; object-fit:cover; border:1px solid var(--border2); display:block; }
-.index-icon-placeholder { width:48px; height:48px; border-radius:50%; background:var(--surface); border:1px solid var(--border); }
-.index-info { flex:1; min-width:0; }
-.index-name { font-family:'IBM Plex Mono',monospace; font-size:15px; color:var(--text); transition:color .15s; display:flex; align-items:center; gap:8px; }
-.index-name .lock { font-size:11px; color:var(--dim); }
-.index-meta { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center; }
+.index-icon img { width:30px; height:30px; border-radius:50%; object-fit:cover; display:block; margin:0; }
+.index-icon-placeholder { width:30px; height:30px; border-radius:50%; background:var(--surface); border:1px solid var(--border2); }
+.index-name { flex:1; min-width:0; font-size:14px; color:var(--white); }
+.index-os, .index-diff, .index-lock { font-size:12.5px; color:var(--muted); flex:0 0 76px; }
+.index-diff { flex-basis:64px; }
+.index-lock { flex-basis:88px; }
+.index-diff.easy { color:#98c379; } .index-diff.medium { color:#e5c07b; } .index-diff.hard { color:#ef7f88; } .index-diff.insane { color:#cf8ae6; }
 
 /* ── LOCK ── */
 .lock-card { margin-top:32px; border:1px solid var(--border2); border-radius:5px; padding:28px 32px; max-width:540px; background:var(--surface); }
@@ -172,23 +174,22 @@ em { color:var(--muted); font-style:italic; }
 .lock-card .eta { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--dim); margin-top:18px; padding-top:18px; border-top:1px solid var(--border); }
 
 /* ── ABOUT PAGE ── */
-.about-role { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--dim); text-transform:uppercase; letter-spacing:2px; margin-bottom:14px; }
-.about-bio { max-width:580px; margin:20px 0 52px; }
-.about-bio p { font-size:13.5px; line-height:1.9; color:var(--text); margin-bottom:14px; }
+.about-role { font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--accent); margin:2px 0 40px; }
+.about-bio { max-width:600px; margin:14px 0 52px; }
+.about-bio p { font-size:14px; line-height:1.9; color:var(--text); margin-bottom:14px; }
 
 /* ── TABS ── */
-.tab-bar { display:flex; gap:0; margin-bottom:0; border-bottom:1px solid var(--border); margin-top:36px; }
-.tab { background:none; border:none; padding:10px 0; margin-right:28px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:2px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s; }
-.tab:hover { color:var(--muted); }
+.tab-bar { display:flex; gap:0; margin-bottom:0; border-bottom:1px solid var(--border); margin:20px 0 12px; }
+.tab { background:none; border:none; padding:10px 0; margin-right:28px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s; }
+.tab:hover { color:var(--white); }
 .tab.active { color:var(--white); border-bottom-color:var(--accent); }
 
 /* ── BLOG INDEX ── */
-.blog-row { display:flex; flex-direction:column; padding:24px 0; border-top:1px solid var(--border); text-decoration:none; border-radius:6px; transition:background .18s, padding .18s, box-shadow .18s; }
-.blog-row:hover { background:linear-gradient(90deg, rgba(var(--accent-rgb),.06), transparent 75%); padding-left:14px; box-shadow:inset 2px 0 0 var(--accent); }
-.blog-row:hover .blog-title { color:var(--white); text-shadow:0 0 12px rgba(var(--accent-rgb),.35); }
-.blog-title { font-family:'IBM Plex Mono',monospace; font-size:15px; color:var(--text); transition:color .15s; margin-bottom:8px; }
+.blog-row { display:flex; gap:13px; padding:16px 10px 16px 0; text-decoration:none; opacity:1; }
+.blog-row:is(:hover,:focus-visible) .blog-title { color:var(--accent); transform:translateX(5px); }
+.blog-title { font-family:'IBM Plex Mono',monospace; font-size:15px; color:var(--white); margin-bottom:4px; }
 .blog-date { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--dim); margin-bottom:10px; }
-.blog-excerpt { font-size:13px; color:var(--muted); line-height:1.65; }
+.blog-excerpt { font-size:14px; color:var(--muted); line-height:1.65; }
 .blog-tags { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
 /* ── BLOG POST ── */
 .post-meta { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:44px; padding-bottom:36px; border-bottom:1px solid var(--border); }
@@ -196,13 +197,10 @@ em { color:var(--muted); font-style:italic; }
 
 /* ── FOOTER ── */
 footer { border-top:1px solid var(--border); margin-top:64px; padding:28px 0 8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
-.footer-copy { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); letter-spacing:.5px; }
+.footer-copy { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--dim); }
 .footer-links { display:flex; gap:20px; align-items:center; }
-.footer-link { color:var(--dim); display:flex; align-items:center; transition:opacity .15s; opacity:.7; }
-.footer-link:hover { opacity:1; color:var(--accent); }
-.footer-link svg { width:16px; height:16px; }
-.footer-link img { width:16px; height:16px; display:block; filter:brightness(0) invert(.5); transition:filter .15s; }
-.footer-link:hover img { filter:brightness(0) invert(.85); }
+.footer-link { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); opacity:1; }
+.footer-link:hover { color:var(--white); }
 
 /* ── SCROLLBAR ── */
 ::-webkit-scrollbar { width:3px; }
@@ -230,6 +228,7 @@ footer { border-top:1px solid var(--border); margin-top:64px; padding:28px 0 8px
   th, td { padding:7px 8px; }
   .about-bio { max-width:100%; }
   .index-name { font-size:13px; }
+  .index-os { display:none; }
   .page-header { gap:14px; }
   main { overflow-x:hidden; }
   pre { white-space:pre; overflow-x:auto; max-width:100%; }
@@ -247,7 +246,61 @@ const HLJS_HEAD = `
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>`;
 
-const MOBILE_JS = `<script>
+// Drifting dots joined by thin lines; nearby ones link to and follow the mouse.
+// Static when the visitor prefers reduced motion or has no mouse.
+const PARTICLES_JS = `<script>
+(function(){
+  var cv=document.createElement('canvas'),g=cv.getContext('2d');
+  cv.id='particles';cv.setAttribute('aria-hidden','true');
+  if(document.querySelector('.page-header'))cv.className='dim';
+  document.body.prepend(cv);
+  var still=matchMedia('(prefers-reduced-motion: reduce), (hover: none)');
+  var mouse={x:-9999,y:-9999},W=0,H=0,pts=[],raf=0;
+  function line(a,b,max,alpha){
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d>max)return;
+    g.strokeStyle='rgba(95,207,220,'+alpha*(1-d/max)+')';
+    g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+  }
+  function draw(){
+    g.clearRect(0,0,W,H);g.lineWidth=1;g.fillStyle='rgba(95,207,220,.4)';
+    for(var i=0;i<pts.length;i++){
+      for(var j=i+1;j<pts.length;j++)line(pts[i],pts[j],110,.16);
+      line(pts[i],mouse,190,.55);
+      g.fillRect(pts[i].x-1,pts[i].y-1,2,2);
+    }
+  }
+  function fit(){
+    var d=Math.min(window.devicePixelRatio||1,2);
+    W=cv.offsetWidth;H=cv.offsetHeight;
+    cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+    var n=Math.min(110,Math.round(W*H/13000));
+    pts.length=Math.min(pts.length,n);
+    while(pts.length<n)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});
+    draw();
+  }
+  function step(){
+    pts.forEach(function(p){
+      var dx=mouse.x-p.x,dy=mouse.y-p.y,d=Math.hypot(dx,dy);
+      if(d<190&&d>0){var f=(d-120)/70*.4;p.x+=dx/d*f;p.y+=dy/d*f;}
+      p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;
+    });
+    draw();raf=requestAnimationFrame(step);
+  }
+  function run(){cancelAnimationFrame(raf);if(still.matches)draw();else raf=requestAnimationFrame(step);}
+  document.addEventListener('mousemove',function(e){
+    var r=cv.getBoundingClientRect();
+    mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
+  });
+  document.documentElement.addEventListener('mouseleave',function(){mouse.x=mouse.y=-9999;});
+  window.addEventListener('resize',fit);
+  still.addEventListener('change',run);
+  fit();run();
+})();
+<\/script>`;
+
+const MOBILE_JS = `${PARTICLES_JS}
+<script>
 (function(){
   var btn=document.getElementById('mob-hamburger');
   var nav=document.querySelector('nav');
@@ -364,18 +417,10 @@ function buildFooter() {
   return `<footer>
   <span class="footer-copy">© ${year} 0xnrg</span>
   <div class="footer-links">
-    <a href="mailto:0xnrg@proton.me" class="footer-link" title="Mail">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-    </a>
-    <a href="https://www.linkedin.com/in/chrcar/" class="footer-link" title="LinkedIn" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-    </a>
-    <a href="https://discord.com/users/1153883720999260222" class="footer-link" title="Discord: 0xnrg" target="_blank" rel="noopener">
-      <img src="https://cdn.simpleicons.org/discord/ffffff" alt="Discord">
-    </a>
-    <a href="https://app.hackthebox.com/users/2049492" class="footer-link" title="Hack The Box" target="_blank" rel="noopener">
-      <img src="https://cdn.simpleicons.org/hackthebox/ffffff" alt="Hack The Box">
-    </a>
+    <a href="mailto:0xnrg@proton.me" class="footer-link" title="Mail">mail</a>
+    <a href="https://www.linkedin.com/in/chrcar/" class="footer-link" title="LinkedIn" target="_blank" rel="noopener">linkedin</a>
+    <a href="https://discord.com/users/1153883720999260222" class="footer-link" title="Discord: 0xnrg" target="_blank" rel="noopener">discord</a>
+    <a href="https://app.hackthebox.com/users/2049492" class="footer-link" title="Hack The Box" target="_blank" rel="noopener">htb</a>
   </div>
 </footer>`;
 }
@@ -527,12 +572,11 @@ function buildNav(depth, activePlatform) {
   for (const p of PLATFORMS) {
     const href = `${prefix}${p.slug}/`;
     const isActive = p.key === activePlatform;
-    html += `<a href="${href}" class="nav-platform${isActive ? " active" : ""}">${p.label}</a>\n`;
+    html += `<a href="${href}" class="nav-platform${isActive ? " active" : ""}">${p.slug}/</a>\n`;
   }
 
-  html += `<div class="nav-sep"></div>\n`;
-  html += `<a href="${prefix}blog/" class="nav-about${activePlatform === "blog" ? " active" : ""}">Blog</a>\n`;
-  html += `<a href="${prefix}" class="nav-about${activePlatform === "about" ? " active" : ""}">About</a>\n`;
+  html += `<a href="${prefix}blog/" class="nav-about${activePlatform === "blog" ? " active" : ""}">blog/</a>\n`;
+  html += `<a href="${prefix}" class="nav-about${activePlatform === "about" ? " active" : ""}">about</a>\n`;
   html += `</nav>\n`;
   return html;
 }
@@ -548,7 +592,7 @@ function buildBlogIndex(posts, nav, faviconFile) {
         const iconHtml = p.icon
           ? `<img src="${p.icon}" alt="${p.name}" width="48" height="48" style="border-radius:50%;object-fit:cover;border:1px solid var(--border2);flex-shrink:0;">`
           : `<div style="width:48px;height:48px;border-radius:50%;background:var(--surface);border:1px solid var(--border);flex-shrink:0;"></div>`;
-        return `<a href="${p.slug}/" class="blog-row" style="flex-direction:row;align-items:flex-start;gap:20px;">
+        return `<a href="${p.slug}/" class="blog-row">
   <div style="padding-top:2px;">${iconHtml}</div>
   <div style="flex:1;min-width:0;">
     <div class="blog-date">${dateStr}</div>
@@ -574,11 +618,9 @@ ${buildMobileTopbar(1)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="page-platform">blog</div>
+  <div class="page-platform">ls blog</div>
   <h1>Posts</h1>
-  <div style="padding-bottom:2px;border-bottom:1px solid var(--border);margin-bottom:0;margin-top:36px;">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;padding:10px 0;">All Posts</div>
-  </div>
+  <div style="border-bottom:1px solid var(--border);margin:20px 0 12px;"></div>
   ${rows}
   ${buildFooter()}
 </main>
@@ -612,7 +654,7 @@ ${buildMobileTopbar(2)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="page-platform">blog</div>
+  <div class="page-platform">cat blog/${post.slug}.md</div>
   <div class="page-header">
     ${iconHtml}
     <h1>${post.name}</h1>
@@ -648,8 +690,10 @@ ${buildMobileTopbar(0)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="about-role">Offensive Security Specialist</div>
+  <div class="page-platform">whoami</div>
   <h1>0xnrg</h1>
+  <div class="about-role">Offensive Security Specialist</div>
+  <div class="page-platform">cat about.md</div>
 
   <div class="about-bio">
     ${bioHtml}
@@ -725,7 +769,7 @@ ${buildMobileTopbar(2)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="page-platform">${platformLabel(page.platform)} · ${page.category || "Lab"}</div>
+  <div class="page-platform">cat ${slugify(page.platform)}/${page.slug}.md</div>
   <div class="page-header">
     ${iconHtml}
     <h1>${page.name}</h1>
@@ -766,11 +810,9 @@ ${buildMobileTopbar(1)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="page-platform">writeups</div>
+  <div class="page-platform">ls ${slugify(label)}</div>
   <h1>${label}</h1>
-  <div style="padding-bottom:2px;border-bottom:1px solid var(--border);margin-bottom:0;margin-top:36px;">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;padding:10px 0;">${heading}</div>
-  </div>
+  <div style="border-bottom:1px solid var(--border);margin:20px 0 12px;"></div>
   ${rows}${emptyMsg}
   ${buildFooter()}
 </main>
@@ -785,19 +827,17 @@ ${MOBILE_JS}
 function buildIndexRows(pages) {
   return pages.map(p => {
     const isLocked = isRestricted(p);
-    const lockIcon = isLocked ? `<span class="lock">⌀</span>` : "";
-    const diff = p.difficulty ? `<span class="chip ${diffClass(p.difficulty)}">${p.difficulty}</span>` : "";
-    const osChip = p.os ? `<span class="chip">${p.os}</span>` : "";
+    const lockHtml = isLocked ? `<span class="index-lock">restricted</span>` : "";
     const iconHtml = p.icon
-      ? `<img src="${p.icon}" alt="${p.name}" width="48" height="48" style="border-radius:50%;object-fit:cover;border:1px solid var(--border2);">`
+      ? `<img src="${p.icon}" alt="" width="30" height="30">`
       : `<div class="index-icon-placeholder"></div>`;
 
     return `<a href="${p.slug}/" class="index-row">
-  <div class="index-icon">${iconHtml}</div>
-  <div class="index-info">
-    <div class="index-name">${p.name.toLowerCase()} ${lockIcon}</div>
-    <div class="index-meta">${diff}${osChip}</div>
-  </div>
+  <span class="index-icon">${iconHtml}</span>
+  <span class="index-name">${p.name.toLowerCase()}</span>
+  <span class="index-os">${p.os.toLowerCase()}</span>
+  <span class="index-diff ${diffClass(p.difficulty)}">${p.difficulty.toLowerCase()}</span>
+  ${lockHtml}
 </a>`;
   }).join("\n");
 }
@@ -821,11 +861,11 @@ ${buildMobileTopbar(1)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="page-platform">writeups</div>
+  <div class="page-platform">ls htb/<span id="ls-path">labs</span></div>
   <h1>Hack The Box</h1>
   <div class="tab-bar">
-    <button class="tab active" onclick="showTab('labs', this)">Labs</button>
-    <button class="tab" onclick="showTab('prolabs', this)">Pro Labs</button>
+    <button class="tab active" onclick="showTab('labs', this)">labs</button>
+    <button class="tab" onclick="showTab('prolabs', this)">pro labs</button>
   </div>
   <div id="tab-labs">${labRows}</div>
   <div id="tab-prolabs" style="display:none">${proLabRows}</div>
@@ -836,6 +876,7 @@ ${nav}
 function showTab(t, btn) {
   document.getElementById('tab-labs').style.display    = t === 'labs'    ? 'block' : 'none';
   document.getElementById('tab-prolabs').style.display = t === 'prolabs' ? 'block' : 'none';
+  document.getElementById('ls-path').textContent = t;
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
