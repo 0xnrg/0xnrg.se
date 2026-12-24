@@ -38,7 +38,6 @@ n2m.setCustomTransformer("embed", async (block) => {
 marked.setOptions({ gfm: true, breaks: false });
 
 const DATABASE_ID  = process.env.NOTION_DATABASE_ID;
-const CERT_DB_ID   = "1a08e775abfd4d9188dad53470aad0b4";
 const ABOUT_PAGE_ID = "32183ed0-ddc8-81a2-9d30-cc6d8a87863c";
 const BLOG_DB_ID   = "2e269c1c-9c88-4dc7-8cc7-2e20e17fec25";
 const OUT_DIR = "./dist";
@@ -167,9 +166,6 @@ em { color:var(--muted); font-style:italic; }
 .index-meta { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center; }
 
 /* ── LOCK ── */
-.lock-wrap { position:relative; }
-.lock-inner { max-height:420px; overflow:hidden; }
-.lock-fade { position:absolute; bottom:0; left:0; right:0; height:180px; background:linear-gradient(to bottom, transparent 0%, var(--bg) 100%); pointer-events:none; }
 .lock-card { margin-top:32px; border:1px solid var(--border2); border-radius:5px; padding:28px 32px; max-width:540px; background:var(--surface); }
 .lock-card h3 { font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:500; color:var(--white); margin:0 0 10px; letter-spacing:.3px; text-transform:none; }
 .lock-card p { font-size:13px; color:var(--muted); margin-bottom:0; }
@@ -179,10 +175,6 @@ em { color:var(--muted); font-style:italic; }
 .about-role { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--dim); text-transform:uppercase; letter-spacing:2px; margin-bottom:14px; }
 .about-bio { max-width:580px; margin:20px 0 52px; }
 .about-bio p { font-size:13.5px; line-height:1.9; color:var(--text); margin-bottom:14px; }
-.cert-table-wrap { margin-bottom:44px; }
-.cert-achieved { color:#98c379; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.5px; }
-.cert-inprogress { color:#e5c07b; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.5px; }
-.cert-goal { color:var(--dim); font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.5px; }
 
 /* ── TABS ── */
 .tab-bar { display:flex; gap:0; margin-bottom:0; border-bottom:1px solid var(--border); margin-top:36px; }
@@ -237,7 +229,6 @@ footer { border-top:1px solid var(--border); margin-top:64px; padding:28px 0 8px
   table { font-size:11.5px; }
   th, td { padding:7px 8px; }
   .about-bio { max-width:100%; }
-  .cert-table-wrap { overflow-x:auto; }
   .index-name { font-size:13px; }
   .page-header { gap:14px; }
   main { overflow-x:hidden; }
@@ -381,9 +372,6 @@ function buildFooter() {
     </a>
     <a href="https://discord.com/users/1153883720999260222" class="footer-link" title="Discord: 0xnrg" target="_blank" rel="noopener">
       <img src="https://cdn.simpleicons.org/discord/ffffff" alt="Discord">
-    </a>
-    <a href="https://keybase.io/0xnrg" class="footer-link" title="Keybase" target="_blank" rel="noopener">
-      <img src="https://cdn.simpleicons.org/keybase/ffffff" alt="Keybase">
     </a>
     <a href="https://app.hackthebox.com/users/2049492" class="footer-link" title="Hack The Box" target="_blank" rel="noopener">
       <img src="https://cdn.simpleicons.org/hackthebox/ffffff" alt="Hack The Box">
@@ -643,56 +631,8 @@ ${MOBILE_JS}
 </html>`;
 }
 
-const CERT_GOAL_ORDER = [
-  "HTB CWES",
-  "HTB CWEE",
-  "HTB CAPE",
-  "HTB CWPE",
-  "OffSec OSCP",
-  "OffSec OSWE",
-  "OffSec OSEP",
-  "OffSec OSED",
-  "OffSec OSCE3",
-];
-
 // ── buildAboutPage ────────────────────────────────────────────────────────────
-function buildAboutPage(nav, certs, bioHtml, faviconFile) {
-  const achieved = certs
-    .filter(c => c.status === "Achieved")
-    .sort((a, b) => {
-      const da = a.dateAchieved ? new Date(a.dateAchieved) : new Date(0);
-      const db = b.dateAchieved ? new Date(b.dateAchieved) : new Date(0);
-      return da - db;
-    });
-  const goals    = certs
-    .filter(c => c.status !== "Achieved")
-    .sort((a, b) => {
-      const ai = CERT_GOAL_ORDER.indexOf(a.name);
-      const bi = CERT_GOAL_ORDER.indexOf(b.name);
-      const av = ai === -1 ? 999 : ai;
-      const bv = bi === -1 ? 999 : bi;
-      return av - bv;
-    });
-
-  const achievedRows = achieved.map(c => {
-    const year = c.dateAchieved ? c.dateAchieved.slice(0, 4) : "—";
-    return `<tr>
-  <td><strong>${c.name}</strong></td>
-  <td>${c.provider}</td>
-  <td>${year}</td>
-</tr>`;
-  }).join("\n");
-
-  const goalRows = goals.map(c => {
-    const statusClass = c.status === "In Progress" ? "cert-inprogress" : "cert-goal";
-    const statusLabel = c.status === "In Progress" ? "in progress" : "goal";
-    return `<tr>
-  <td><strong>${c.name}</strong></td>
-  <td>${c.provider}</td>
-  <td><span class="${statusClass}">${statusLabel}</span></td>
-</tr>`;
-  }).join("\n");
-
+function buildAboutPage(nav, bioHtml, faviconFile) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -708,64 +648,35 @@ ${buildMobileTopbar(0)}
 <div class="shell">
 ${nav}
 <main>
-  <div class="about-role">Cyber Security Consultant</div>
+  <div class="about-role">Offensive Security Specialist</div>
   <h1>0xnrg</h1>
-  <div class="tab-bar">
-    <button class="tab active" onclick="showTab('about', this)">About</button>
-    <button class="tab" onclick="showTab('portfolio', this)">Portfolio</button>
-  </div>
 
-  <div id="tab-about">
-    <div class="about-bio">
-      ${bioHtml}
-    </div>
-  </div>
-
-  <div id="tab-portfolio" style="display:none">
-    <h3 style="margin-top:36px;">Achieved</h3>
-    <div class="cert-table-wrap">
-      <table>
-        <thead>
-          <tr><th>Certification</th><th>Provider</th><th>Year</th></tr>
-        </thead>
-        <tbody>
-          ${achievedRows}
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Goals</h3>
-    <div class="cert-table-wrap">
-      <table>
-        <thead>
-          <tr><th>Certification</th><th>Provider</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-          ${goalRows}
-        </tbody>
-      </table>
-    </div>
+  <div class="about-bio">
+    ${bioHtml}
   </div>
 
   ${buildFooter()}
 </main>
 </div>
-<script>
-function showTab(t, btn) {
-  document.getElementById('tab-about').style.display     = t === 'about'     ? 'block' : 'none';
-  document.getElementById('tab-portfolio').style.display = t === 'portfolio' ? 'block' : 'none';
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-}
-</script>
 ${MOBILE_JS}
 </body>
 </html>`;
 }
 
-// Copy for the "restricted" card shown on writeups that aren't Completed
-function lockCopy(platform) {
-  if (platform === "HTB") {
+// Pro Labs are always restricted; everything else until it is Completed.
+function isRestricted(page) {
+  return page.category === "Pro Lab" || page.status !== "Completed";
+}
+
+// Copy for the "restricted" card shown on restricted writeups
+function lockCopy(page) {
+  if (page.category === "Pro Lab") {
+    return {
+      body: "Pro Lab writeups are not published on this site.",
+      eta:  "Status — Restricted"
+    };
+  }
+  if (page.platform === "HTB") {
     return {
       body: "This machine is currently active. The full writeup will be published once the box retires, in accordance with HTB's NDA policy.",
       eta:  "Status — Active"
@@ -779,7 +690,7 @@ function lockCopy(platform) {
 
 // ── buildPage ─────────────────────────────────────────────────────────────────
 function buildPage(page, nav, bodyHtml, faviconFile) {
-  const isLocked = page.status !== "Completed";
+  const isLocked = isRestricted(page);
   const focusTags = (page.focus || []).map(f => `<span class="chip">${f}</span>`).join("");
   const osTags = page.os ? `<span class="chip">${page.os}</span>` : "";
   const diffTag = page.difficulty ? `<span class="chip ${diffClass(page.difficulty)}">${page.difficulty}</span>` : "";
@@ -788,13 +699,9 @@ function buildPage(page, nav, bodyHtml, faviconFile) {
     ? `<img src="${page.icon}" class="box-icon" alt="${page.name}">`
     : `<div class="icon-placeholder"></div>`;
 
-  const lock = lockCopy(page.platform);
+  const lock = lockCopy(page);
   const contentHtml = isLocked
-    ? `<div class="lock-wrap">
-  <div class="lock-inner">${bodyHtml}</div>
-  <div class="lock-fade"></div>
-</div>
-<div class="lock-card">
+    ? `<div class="lock-card">
   <div style="font-size:16px;color:var(--dim);margin-bottom:14px;">—</div>
   <h3>Writeup restricted</h3>
   <p>${lock.body}</p>
@@ -877,7 +784,7 @@ ${MOBILE_JS}
 // Generates dist/htb/index.html (depth=1)
 function buildIndexRows(pages) {
   return pages.map(p => {
-    const isLocked = p.status !== "Completed";
+    const isLocked = isRestricted(p);
     const lockIcon = isLocked ? `<span class="lock">⌀</span>` : "";
     const diff = p.difficulty ? `<span class="chip ${diffClass(p.difficulty)}">${p.difficulty}</span>` : "";
     const osChip = p.os ? `<span class="chip">${p.os}</span>` : "";
@@ -953,34 +860,6 @@ async function fetchAbout() {
   }
 }
 
-// ── fetchCerts ────────────────────────────────────────────────────────────────
-async function fetchCerts() {
-  console.log("Fetching certifications from Notion...");
-  try {
-    const response = await withRetry(() => notion.databases.query({
-      database_id: CERT_DB_ID,
-      sorts: [
-        { property: "Status", direction: "ascending" }
-      ]
-    }), "cert database");
-
-    return response.results.map(r => {
-      const props = r.properties;
-      return {
-        name:         props.Name?.title?.[0]?.plain_text || "",
-        provider:     props.Provider?.select?.name || "",
-        status:       props.Status?.select?.name || "",
-        dateAchieved: props["Date Achieved"]?.date?.start || null,
-        notes:        props.Notes?.rich_text?.[0]?.plain_text || ""
-      };
-    });
-  } catch (e) {
-    console.warn("Could not fetch certifications:", e.message);
-    console.warn("Make sure the cert database is shared with your Notion integration.");
-    return [];
-  }
-}
-
 // ── fetchBlogPosts ────────────────────────────────────────────────────────────
 async function fetchBlogPosts() {
   console.log("Fetching blog posts from Notion...");
@@ -1039,9 +918,7 @@ async function main() {
 
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
-  // Fetch About Me bio + certifications in parallel
-  const [bioHtml, certs] = await Promise.all([fetchAbout(), fetchCerts()]);
-  console.log(`Found ${certs.length} certifications`);
+  const bioHtml = await fetchAbout();
 
   // Helper: query + enrich pages for a given platform (and optional category)
   // Items with status "Hidden" are filtered out entirely before building.
@@ -1089,9 +966,11 @@ async function main() {
         console.log(`  [${page.status}] ${page.name} → ${contentPageId}`);
         const [pageMeta, mdBlocks] = await Promise.all([
           withRetry(() => notion.pages.retrieve({ page_id: contentPageId }), `retrieve ${page.name}`),
-          withRetry(() => n2m.pageToMarkdown(contentPageId), `content ${page.name}`)
+          // Never fetch restricted content, so it can't end up in the build.
+          isRestricted(page) ? null : withRetry(() => n2m.pageToMarkdown(contentPageId), `content ${page.name}`)
         ]);
         page.icon = await downloadIcon(iconUrl(pageMeta.icon), slugify(page.platform), page.slug);
+        if (!mdBlocks) continue;
         const mdString = n2m.toMarkdownString(mdBlocks);
         const md = await localizeImages(mdString.parent || "", `${slugify(page.platform)}-${page.slug}`);
         page.bodyHtml = markdownToHtml(md);
@@ -1118,7 +997,7 @@ async function main() {
 
   // ── About page at dist/index.html (root, depth=0) ──
   const aboutNav  = buildNav(0, "about");
-  const aboutHtml = buildAboutPage(aboutNav, certs, bioHtml, faviconFile);
+  const aboutHtml = buildAboutPage(aboutNav, bioHtml, faviconFile);
   fs.writeFileSync(path.join(OUT_DIR, "index.html"), aboutHtml);
   console.log("Built index.html (About)");
 
