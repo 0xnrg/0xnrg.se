@@ -58,12 +58,13 @@ const CSS = `
   --accent-rgb: 95,207,220;
   --code-bg: #1b1d21;
 }
-html { zoom: 1.10; }
+html { zoom: 1.10; overscroll-behavior-y:none; }
 body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-weight:400; font-size:14px; line-height:1.75; position:relative; }
 /* Particle background, drawn by PARTICLES_JS. Dimmed on writeups and posts. */
-#particles { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+#particles { position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
 #particles.dim { opacity:.45; }
-.shell { display:grid; grid-template-columns:260px 1fr; min-height:100vh; position:relative; z-index:1; }
+/* 100vh is divided by the zoom above; otherwise it is 110% of the window. */
+.shell { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh / 1.1); position:relative; z-index:1; }
 ::selection { background:rgba(var(--accent-rgb),.28); color:var(--white); }
 
 /* Blinking terminal cursor (logo + hero). */
@@ -72,7 +73,7 @@ body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans
 @media (prefers-reduced-motion: reduce) { .cursor { animation:none; } .index-row *, .blog-row *, .index-row::before, .blog-row::before { transition:none !important; } }
 
 /* ── NAV ── */
-nav { border-right:1px solid var(--border); padding:40px 0; position:sticky; top:0; height:100vh; overflow-y:auto; }
+nav { border-right:1px solid var(--border); padding:40px 0; position:fixed; top:0; left:0; width:260px; height:calc(100vh / 1.1); overflow-y:auto; }
 .nav-logo { padding:0 28px 32px; }
 .nav-logo a { font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:500; color:var(--white); text-decoration:none; letter-spacing:.5px; }
 .nav-logo .tld { color:var(--muted); font-weight:300; }
@@ -84,7 +85,7 @@ nav { border-right:1px solid var(--border); padding:40px 0; position:sticky; top
 .nav-platform.active, .nav-about.active { color:var(--white); }
 
 /* ── MAIN ── */
-main { padding:52px 68px; max-width:900px; }
+main { grid-column:2; min-width:0; padding:52px 68px; max-width:900px; }
 .page-platform { font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--muted); margin-bottom:8px; overflow-wrap:anywhere; }
 .page-platform::before { content:"$ "; color:var(--accent); }
 
@@ -213,7 +214,8 @@ footer { border-top:1px solid var(--border); margin-top:64px; padding:28px 0 8px
 .nav-overlay { display:none; position:fixed; inset:0; z-index:99; background:rgba(0,0,0,.55); }
 
 @media (max-width:768px) {
-  .shell { grid-template-columns:1fr; }
+  .shell { grid-template-columns:1fr; z-index:auto; } /* auto: lets the menu sit above .nav-overlay */
+  main { grid-column:1; }
   .mobile-topbar { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; background:var(--bg); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
   .mobile-logo { font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:500; color:var(--white); text-decoration:none; letter-spacing:.5px; }
   .mobile-logo .tld { color:var(--muted); font-weight:300; }
